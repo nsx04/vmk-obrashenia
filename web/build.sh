@@ -9,5 +9,6 @@ $ESBUILD src/main.jsx --bundle --format=esm --jsx=automatic --minify \
   --external:react-router-dom --external:@supabase/supabase-js \
   --loader:.css=empty --outfile=../docs/app.js
 cp src/styles.css ../docs/styles.css
+cp public/hmc-logo.webp ../docs/hmc-logo.webp
 cp static-index.html ../docs/index.html
 touch ../docs/.nojekyll

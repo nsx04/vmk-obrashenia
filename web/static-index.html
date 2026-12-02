@@ -3,9 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f766e" />
+    <meta name="theme-color" content="#0B7A5C" />
+    <link rel="icon" type="image/webp" href="./hmc-logo.webp" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" />
     <title>Обращения — Высший медицинский колледж</title>
-    <link rel="stylesheet" href="./styles.css?v=1" />
+    <link rel="stylesheet" href="./styles.css?v=2" />
     <script type="importmap">
       {
         "imports": {
@@ -19,7 +23,13 @@
     </script>
   </head>
   <body>
-    <div id="root"><p style="text-align:center;font-family:sans-serif;color:#888;margin-top:40px">Загрузка…</p></div>
-    <script type="module" src="./app.js?v=1"></script>
+    <header class="site-header">
+      <a class="site-brand" href="./#/">
+        <img src="./hmc-logo.webp" alt="Эмблема Высшего медицинского колледжа" width="48" height="48" />
+        <span><b>Высший медицинский колледж</b><small>акимата города Астаны</small></span>
+      </a>
+    </header>
+    <div id="root"><p style="text-align:center;font-family:sans-serif;color:#4A6359;margin-top:40px">Загрузка…</p></div>
+    <script type="module" src="./app.js?v=2"></script>
   </body>
 </html>
