@@ -35,6 +35,11 @@ export default function Home() {
       </div>
 
       <p className="note">🔒 {PRIVACY_TEXT}</p>
+
+      <div className="staff-entry">
+        <span>Вы сотрудник колледжа?</span>
+        <Link to="/admin/login" className="btn small secondary">Вход для сотрудников</Link>
+      </div>
     </div>
   )
 }
