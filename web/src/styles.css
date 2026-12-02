@@ -182,3 +182,64 @@ a.msg-item:hover { border-color: var(--primary); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Вход для сотрудников на главной */
+.staff-entry {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line);
+}
+.staff-entry span { color: var(--muted); font-size: 14px; }
+
+/* Страница «Сотрудники» */
+.page-title { font-size: 28px; margin: 4px 0 6px; }
+.page-lead { margin: 0 0 18px; max-width: 62ch; font-size: 14px; }
+
+.tabs {
+  display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 16px;
+  background: var(--soft); border-radius: 999px;
+}
+.tab {
+  border: none; background: transparent; color: var(--primary-dark); cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 700; padding: 8px 18px; border-radius: 999px;
+}
+.tab.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(6, 81, 61, .12); }
+
+.rows {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; margin-bottom: 16px;
+}
+.row { padding: 16px 20px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: none; }
+.row-open { background: #fbfefc; }
+.row-off .row-title { color: var(--muted); }
+.row-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.row-main { min-width: 0; }
+.row-title { font-weight: 800; font-size: 16px; }
+.row-sub { font-size: 14px; margin-top: 2px; overflow-wrap: anywhere; }
+.warn-text { color: #8a5a00; }
+.row-form { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.row > .alert { margin-top: 12px; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag {
+  font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  background: #eef2f0; color: var(--muted);
+}
+.tag-green { background: var(--soft); color: var(--primary-dark); }
+.tag-red { background: #fdeeee; color: #9b1c1c; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.checks { display: flex; flex-direction: column; gap: 10px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn.small { padding: 9px 18px; font-size: 14px; white-space: nowrap; }
+
+.add-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.add-row input { flex: 1 1 220px; width: auto; }
+.add-row .alert { flex-basis: 100%; }
+.rows + .add-row { margin-top: 0; }
+
+@media (max-width: 600px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .row { padding: 14px 16px; }
+  .row-head { flex-direction: column; gap: 10px; }
+}
