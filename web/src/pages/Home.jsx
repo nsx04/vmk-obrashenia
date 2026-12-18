@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../supabase.js'
-import { COLLEGE_NAME, PRIVACY_TEXT } from '../config.js'
+import { useI18n } from '../i18n.jsx'
 
 export default function Home() {
+  const { t, pos } = useI18n()
   const [list, setList] = useState(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(false)
 
   useEffect(() => {
     supabase.rpc('list_recipients').then(({ data, error }) => {
-      if (error) setError('Не удалось загрузить список. Обновите страницу.')
+      if (error) setError(true)
       else setList(data)
     })
   }, [])
@@ -17,28 +18,27 @@ export default function Home() {
   return (
     <div className="page">
       <header className="hero">
-        <div className="hero-badge">{COLLEGE_NAME}</div>
-        <h1>Обращение к администрации</h1>
-        <p>Выберите, к кому хотите обратиться</p>
+        <h1>{t('home.title')}</h1>
+        <p>{t('home.lead')}</p>
       </header>
 
-      {error && <div className="alert error">{error}</div>}
-      {!list && !error && <p className="muted center">Загрузка…</p>}
+      {error && <div className="alert error">{t('home.loadError')}</div>}
+      {!list && !error && <p className="muted center">{t('common.loading')}</p>}
 
       <div className="list">
         {list?.map((s) => (
           <Link key={s.id} className="list-item" to={'/send/' + s.id} state={{ position: s.position }}>
-            <span>{s.position}</span>
-            <span className="chevron">›</span>
+            <span>{pos(s.position)}</span>
+            <span className="chevron" aria-hidden="true">›</span>
           </Link>
         ))}
       </div>
 
-      <p className="note">🔒 {PRIVACY_TEXT}</p>
+      <p className="note">🔒 {t('privacy')}</p>
 
       <div className="staff-entry">
-        <span>Вы сотрудник колледжа?</span>
-        <Link to="/admin/login" className="btn small secondary">Вход для сотрудников</Link>
+        <span>{t('home.staffQ')}</span>
+        <Link to="/admin/login" className="btn small secondary">{t('home.staffLogin')}</Link>
       </div>
     </div>
   )

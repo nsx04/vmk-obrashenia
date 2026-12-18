@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, Outlet } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import { useSession } from '../useSession.js'
+import { useI18n } from '../i18n.jsx'
 
 export default function AdminLayout() {
+  const { t, pos } = useI18n()
   const session = useSession()
   const [me, setMe] = useState(undefined) // undefined — загрузка, null — не привязан к должности
 
@@ -20,15 +22,15 @@ export default function AdminLayout() {
 
   const logout = () => supabase.auth.signOut()
 
-  if (session === undefined) return <p className="page muted center">Загрузка…</p>
+  if (session === undefined) return <p className="page muted center">{t('common.loading')}</p>
   if (!session) return <Navigate to="/admin/login" replace />
-  if (me === undefined) return <p className="page muted center">Загрузка…</p>
+  if (me === undefined) return <p className="page muted center">{t('common.loading')}</p>
 
   if (me === null) {
     return (
       <div className="page narrow">
-        <div className="alert error">Ваш аккаунт не привязан к должности. Обратитесь к администратору системы.</div>
-        <button className="btn secondary" onClick={logout}>Выйти</button>
+        <div className="alert error">{t('layout.noPosition')}</div>
+        <button className="btn secondary" onClick={logout}>{t('common.logout')}</button>
       </div>
     )
   }
@@ -36,12 +38,12 @@ export default function AdminLayout() {
   return (
     <div>
       <header className="topbar">
-        <Link to="/admin" className="brand">📩 Обращения</Link>
+        <Link to="/admin" className="brand">{t('nav.requests')}</Link>
         <div className="who">
-          <span>{me.is_admin ? 'Администратор' : me.position}</span>
-          {me.is_admin && <Link to="/admin/staff" className="btn-link">Сотрудники</Link>}
-          <Link to="/admin/password" className="btn-link">Пароль</Link>
-          <button className="btn-link" onClick={logout}>Выйти</button>
+          <span>{me.is_admin ? t('nav.admin') : pos(me.position)}</span>
+          {me.is_admin && <Link to="/admin/staff" className="btn-link">{t('nav.staff')}</Link>}
+          <Link to="/admin/password" className="btn-link">{t('nav.password')}</Link>
+          <button className="btn-link" onClick={logout}>{t('common.logout')}</button>
         </div>
       </header>
       <main className="page wide">

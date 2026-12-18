@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import { useSession } from '../useSession.js'
+import { useI18n } from '../i18n.jsx'
 
 export default function AdminLogin() {
+  const { t } = useI18n()
   const session = useSession()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
@@ -19,25 +21,25 @@ export default function AdminLogin() {
     setError('')
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     setBusy(false)
-    if (error) setError('Неверный email или пароль.')
+    if (error) setError(t('login.error'))
     else navigate('/admin')
   }
 
   return (
     <div className="page narrow">
       <div className="card">
-        <h2>Вход для сотрудников</h2>
+        <h2>{t('login.title')}</h2>
         <form onSubmit={submit} className="form">
           <label>
             Email
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
           </label>
           <label>
-            Пароль
+            {t('login.password')}
             <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
           </label>
           {error && <div className="alert error">{error}</div>}
-          <button className="btn" disabled={busy}>{busy ? 'Вход…' : 'Войти'}</button>
+          <button className="btn" disabled={busy}>{busy ? t('login.busy') : t('login.submit')}</button>
         </form>
       </div>
     </div>

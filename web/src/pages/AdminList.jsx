@@ -1,29 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { supabase } from '../supabase.js'
-import { STATUSES } from '../config.js'
+import { useI18n } from '../i18n.jsx'
 
-const FILTERS = [
-  ['active', 'Активные'],
-  ['new', 'Новые'],
-  ['in_progress', 'В работе'],
-  ['answered', 'Отвечено'],
-  ['closed', 'Закрыто'],
-  ['spam', 'Спам'],
-  ['all', 'Все'],
-]
-
-export function formatDate(iso) {
-  return new Date(iso).toLocaleString('ru-RU', {
-    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
-  })
-}
+const FILTERS = ['active', 'new', 'in_progress', 'answered', 'closed', 'spam', 'all']
 
 export default function AdminList() {
+  const { t, pos, cat, date } = useI18n()
   const me = useOutletContext()
   const [filter, setFilter] = useState('active')
   const [items, setItems] = useState(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(false)
 
   useEffect(() => {
     setItems(null)
@@ -38,35 +25,37 @@ export default function AdminList() {
     else if (filter !== 'all') q = q.eq('status', filter)
 
     q.then(({ data, error }) => {
-      if (error) setError('Не удалось загрузить обращения.')
+      if (error) setError(true)
       else setItems(data)
     })
   }, [filter])
 
+  const filterLabel = (f) => (f === 'active' || f === 'all' ? t('filter.' + f) : t('status.' + f))
+
   return (
     <>
       <div className="filters">
-        {FILTERS.map(([key, label]) => (
+        {FILTERS.map((key) => (
           <button key={key} className={'chip ' + (filter === key ? 'active' : '')} onClick={() => setFilter(key)}>
-            {label}
+            {filterLabel(key)}
           </button>
         ))}
       </div>
 
-      {error && <div className="alert error">{error}</div>}
-      {!items && !error && <p className="muted center">Загрузка…</p>}
-      {items?.length === 0 && <p className="muted center">Обращений нет.</p>}
+      {error && <div className="alert error">{t('list.loadError')}</div>}
+      {!items && !error && <p className="muted center">{t('common.loading')}</p>}
+      {items?.length === 0 && <p className="muted center">{t('list.empty')}</p>}
 
       <div className="msg-list">
         {items?.map((m) => (
           <Link key={m.id} to={'/admin/m/' + m.id} className="msg-item">
             <div className="msg-top">
               <b>№{m.number}</b>
-              <span className={'badge ' + m.status}>{STATUSES[m.status]}</span>
+              <span className={'badge ' + m.status}>{t('status.' + m.status)}</span>
             </div>
             <div className="msg-meta">
-              {formatDate(m.created_at)} · {m.category}
-              {me.is_admin && <> · <i>{m.staff?.position}</i></>}
+              {date(m.created_at)} · {cat(m.category)}
+              {me.is_admin && <> · <i>{pos(m.staff?.position)}</i></>}
             </div>
             <div className="msg-preview">{m.text.length > 140 ? m.text.slice(0, 140) + '…' : m.text}</div>
             {m.phone && <div className="msg-phone">📞 {m.phone}</div>}

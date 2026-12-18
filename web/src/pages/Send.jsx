@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { supabase, TG_BOT } from '../supabase.js'
-import { CATEGORIES, CONSENT_TEXT, PRIVACY_TEXT, URGENT_FOR, URGENT_TEXT } from '../config.js'
+import { URGENT_FOR } from '../config.js'
+import { CATEGORIES, useI18n } from '../i18n.jsx'
 
 export default function Send() {
+  const { t, pos, cat } = useI18n()
   const { staffId } = useParams()
   const location = useLocation()
   const [position, setPosition] = useState(location.state?.position ?? '')
@@ -43,8 +45,8 @@ export default function Send() {
   async function submit(e) {
     e.preventDefault()
     setError('')
-    if (text.trim().length < 10) return setError('Опишите обращение подробнее (минимум 10 символов).')
-    if (!consent) return setError('Нужно согласие на обработку номера телефона.')
+    if (text.trim().length < 10) return setError(t('send.errShort'))
+    if (!consent) return setError(t('send.errConsent'))
 
     setBusy(true)
     const { data, error } = await supabase.rpc('create_draft', {
@@ -54,7 +56,9 @@ export default function Send() {
     })
     setBusy(false)
 
-    if (error) return setError(error.message || 'Ошибка отправки. Попробуйте ещё раз.')
+    if (error) {
+      return setError(error.message === 'Адресат не найден' ? t('send.notFound') : t('send.errGeneric'))
+    }
     setToken(data)
     setStep('verify')
   }
@@ -62,8 +66,8 @@ export default function Send() {
   if (position === null) {
     return (
       <div className="page">
-        <div className="alert error">Адресат не найден.</div>
-        <Link to="/" className="btn secondary">← К списку</Link>
+        <div className="alert error">{t('send.notFound')}</div>
+        <Link to="/" className="btn secondary">{t('send.toList')}</Link>
       </div>
     )
   }
@@ -72,73 +76,71 @@ export default function Send() {
 
   return (
     <div className="page">
-      {step === 'form' && <Link to="/" className="back">← Назад</Link>}
+      {step === 'form' && <Link to="/" className="back">{t('common.back')}</Link>}
 
       <div className="card">
-        <div className="card-label">Обращение к</div>
-        <h2>{position || '…'}</h2>
+        <div className="card-label">{t('send.to')}</div>
+        <h2>{position ? pos(position) : '…'}</h2>
 
         {step === 'form' && (
           <form onSubmit={submit} className="form">
-            {isUrgent && <div className="alert warn">🚨 {URGENT_TEXT}</div>}
+            {isUrgent && <div className="alert warn">🚨 {t('send.urgent')}</div>}
 
             <label>
-              Тема
+              {t('send.topic')}
               <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+                {CATEGORIES.map((c) => <option key={c} value={c}>{cat(c)}</option>)}
               </select>
             </label>
 
             <label>
-              Текст обращения
+              {t('send.text')}
               <textarea
                 rows={7}
                 maxLength={3000}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Опишите ситуацию…"
+                placeholder={t('send.placeholder')}
               />
               <span className="counter">{text.length} / 3000</span>
             </label>
 
-            <p className="note small">🔒 {PRIVACY_TEXT}</p>
+            <p className="note small">🔒 {t('privacy')}</p>
 
             <label className="check">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              <span>{CONSENT_TEXT}</span>
+              <span>{t('send.consent')}</span>
             </label>
 
             {error && <div className="alert error">{error}</div>}
 
             <button className="btn" disabled={busy}>
-              {busy ? 'Отправка…' : 'Далее — подтвердить номер'}
+              {busy ? t('send.sending') : t('send.next')}
             </button>
           </form>
         )}
 
         {step === 'verify' && (
           <div className="verify">
-            <p><b>Последний шаг — подтвердите номер телефона в Telegram:</b></p>
+            <p><b>{t('send.verifyTitle')}</b></p>
             <ol>
-              <li>Нажмите кнопку ниже — откроется Telegram.</li>
-              <li>Нажмите <b>«Запустить»</b> (Start).</li>
-              <li>Нажмите <b>«📱 Поделиться номером»</b>.</li>
+              <li>{t('send.step1')}</li>
+              <li>{t('send.step2')}</li>
+              <li>{t('send.step3')}</li>
             </ol>
             <a className="btn tg" href={'https://t.me/' + TG_BOT + '?start=' + token} target="_blank" rel="noreferrer">
-              Подтвердить в Telegram
+              {t('send.confirmTg')}
             </a>
-            <p className="muted small center">
-              ⏳ Ожидаем подтверждение… Страница обновится сама. Ссылка действует 1 час.
-            </p>
+            <p className="muted small center">{t('send.waiting')}</p>
           </div>
         )}
 
         {step === 'done' && (
           <div className="done">
             <div className="done-icon">✅</div>
-            <h3>Обращение №{number} отправлено</h3>
-            <p>Ответ придёт вам в Telegram от нашего бота.</p>
-            <Link to="/" className="btn secondary">На главную</Link>
+            <h3>{t('send.done', { n: number })}</h3>
+            <p>{t('send.doneHint')}</p>
+            <Link to="/" className="btn secondary">{t('send.home')}</Link>
           </div>
         )}
       </div>

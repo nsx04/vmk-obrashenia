@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { supabase } from '../supabase.js'
-import { STATUSES } from '../config.js'
-import { formatDate } from './AdminList.jsx'
+import { useI18n } from '../i18n.jsx'
+
+const STATUSES = ['new', 'in_progress', 'answered', 'closed', 'spam']
 
 export default function AdminMessage() {
+  const { t, pos, cat, date } = useI18n()
   const { id } = useParams()
   const me = useOutletContext()
   const navigate = useNavigate()
@@ -12,7 +14,7 @@ export default function AdminMessage() {
   const [reply, setReply] = useState('')
   const [status, setStatus] = useState('new')
   const [busy, setBusy] = useState(false)
-  const [info, setInfo] = useState(null) // { type: 'ok' | 'error', text }
+  const [info, setInfo] = useState(null) // { type: 'ok' | 'error', key }
 
   useEffect(() => {
     supabase
@@ -45,7 +47,7 @@ export default function AdminMessage() {
 
     if (error) {
       setBusy(false)
-      return setInfo({ type: 'error', text: 'Не удалось сохранить.' })
+      return setInfo({ type: 'error', key: 'msg.saveFail' })
     }
 
     setMsg(data)
@@ -54,74 +56,74 @@ export default function AdminMessage() {
     if (replyChanged && newReply && data.student_chat_id) {
       const { error: fnError } = await supabase.functions.invoke('notify-reply', { body: { message_id: id } })
       setInfo(fnError
-        ? { type: 'error', text: 'Ответ сохранён, но не отправлен в Telegram. Попробуйте ещё раз.' }
-        : { type: 'ok', text: 'Ответ сохранён и отправлен студенту в Telegram.' })
+        ? { type: 'error', key: 'msg.tgFail' }
+        : { type: 'ok', key: 'msg.tgOk' })
     } else {
-      setInfo({ type: 'ok', text: 'Сохранено.' })
+      setInfo({ type: 'ok', key: 'msg.saved' })
     }
     setBusy(false)
   }
 
   // Удаление — только для администратора (право проверяет база)
   async function remove() {
-    if (!window.confirm('Удалить обращение №' + msg.number + '? Это действие нельзя отменить.')) return
+    if (!window.confirm(t('msg.deleteConfirm', { n: msg.number }))) return
     setBusy(true)
     const { data, error } = await supabase.from('messages').delete().eq('id', id).select('id')
     setBusy(false)
-    if (error || !data?.length) return setInfo({ type: 'error', text: 'Не удалось удалить обращение.' })
+    if (error || !data?.length) return setInfo({ type: 'error', key: 'msg.deleteFail' })
     navigate('/admin')
   }
 
-  if (msg === undefined) return <p className="muted center">Загрузка…</p>
-  if (msg === null) return <div className="alert error">Обращение не найдено или нет доступа.</div>
+  if (msg === undefined) return <p className="muted center">{t('common.loading')}</p>
+  if (msg === null) return <div className="alert error">{t('msg.notFound')}</div>
 
   return (
     <>
-      <Link to="/admin" className="back">← К списку</Link>
+      <Link to="/admin" className="back">{t('send.toList')}</Link>
 
       <div className="card">
         <div className="msg-top">
-          <h2>Обращение №{msg.number}</h2>
-          <span className={'badge ' + msg.status}>{STATUSES[msg.status]}</span>
+          <h2>{t('msg.title', { n: msg.number })}</h2>
+          <span className={'badge ' + msg.status}>{t('status.' + msg.status)}</span>
         </div>
 
         <dl className="details">
-          <dt>Дата</dt><dd>{formatDate(msg.created_at)}</dd>
-          <dt>Тема</dt><dd>{msg.category}</dd>
-          {me.is_admin && <><dt>Кому</dt><dd>{msg.staff?.position}</dd></>}
-          <dt>Телефон</dt>
-          <dd>{msg.phone ? <a href={'tel:' + msg.phone}>{msg.phone}</a> : <span className="muted">удалён (срок хранения истёк)</span>}</dd>
+          <dt>{t('msg.date')}</dt><dd>{date(msg.created_at)}</dd>
+          <dt>{t('msg.topic')}</dt><dd>{cat(msg.category)}</dd>
+          {me.is_admin && <><dt>{t('msg.to')}</dt><dd>{pos(msg.staff?.position)}</dd></>}
+          <dt>{t('msg.phone')}</dt>
+          <dd>{msg.phone ? <a href={'tel:' + msg.phone}>{msg.phone}</a> : <span className="muted">{t('msg.phoneDeleted')}</span>}</dd>
         </dl>
 
         <div className="msg-text">{msg.text}</div>
       </div>
 
       <div className="card">
-        <h3>Ответ</h3>
-        {msg.replied_at && <p className="muted small">Последний ответ: {formatDate(msg.replied_at)}</p>}
+        <h3>{t('msg.reply')}</h3>
+        {msg.replied_at && <p className="muted small">{t('msg.lastReply', { d: date(msg.replied_at) })}</p>}
         <div className="form">
           <textarea
             rows={6}
             maxLength={3000}
             value={reply}
             onChange={(e) => setReply(e.target.value)}
-            placeholder="Текст ответа — придёт студенту в Telegram"
+            placeholder={t('msg.replyPh')}
           />
           <label>
-            Статус
+            {t('msg.status')}
             <select value={status} onChange={(e) => setStatus(e.target.value)}>
-              {Object.entries(STATUSES).map(([key, label]) => (
-                <option key={key} value={key}>{label}</option>
+              {STATUSES.map((key) => (
+                <option key={key} value={key}>{t('status.' + key)}</option>
               ))}
             </select>
           </label>
-          {info && <div className={'alert ' + (info.type === 'ok' ? 'ok' : 'error')}>{info.text}</div>}
+          {info && <div className={'alert ' + (info.type === 'ok' ? 'ok' : 'error')}>{t(info.key)}</div>}
           <button className="btn" onClick={save} disabled={busy}>
-            {busy ? 'Сохранение…' : 'Сохранить'}
+            {busy ? t('common.saving') : t('common.save')}
           </button>
           {me.is_admin && (
             <button className="btn" style={{ background: '#fff', color: '#b91c1c', border: '1px solid #fecaca' }} onClick={remove} disabled={busy}>
-              Удалить обращение
+              {t('msg.delete')}
             </button>
           )}
         </div>
